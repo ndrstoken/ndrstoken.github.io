@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Michroma&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src='//libtl.com/sdk.js' data-zone='12603605' data-sdk='show_12603605'></script>
 <style>
 :root{color-scheme:dark;--bg:#050d1a;--text:#e8f1fb;--dim:#a7b8cc;--faint:#7d90a8;--cyan:#38bdf8;--cyan2:#7dd3fc;--amber:#fcd34d;--green:#6ee7b7;--red:#fca5a5}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -471,13 +472,13 @@ try{ if(window.Telegram&&Telegram.WebApp){ Telegram.WebApp.ready(); Telegram.Web
    IKLAN BERHADIAH (rewarded ads) — ISI ID ASLINYA DI SINI
    Tombol "Nonton Iklan · Klaim 2 NDRs" mencoba AdsGram dulu,
    kalau gagal / tidak ada iklan, fallback ke Monetag.
-   Kalau dua-duanya masih placeholder, yang tampil iklan demo 5 detik.
+   Kalau dua-duanya gagal, yang tampil iklan demo 5 detik.
    - AdsGram: daftar di adsgram.ai, buat block, salin Block ID-nya.
    - Monetag: daftar di monetag.com, buat zone "Rewarded Interstitial"
      untuk Telegram Mini App, salin Zone ID-nya (angka).
    ============================================================ */
 const ADSGRAM_BLOCK_ID = "69023";
-const MONETAG_ZONE_ID = "ISI_ZONE_ID_MONETAG";
+const MONETAG_ZONE_ID = "12603605";
 
 /* ---------- icons ---------- */
 var ICONS={
