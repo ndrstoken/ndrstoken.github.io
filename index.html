@@ -608,11 +608,18 @@ function copyText(txt,ok){if(navigator.clipboard&&navigator.clipboard.writeText)
 function api(path,method,body){
   var opts={method:method||"GET",headers:{"Content-Type":"application/json","X-Telegram-Init-Data":INIT_DATA}};
   if(body){body.start_param=START_PARAM;opts.body=JSON.stringify(body);}
+  var ctrl=null,timer=null;
+  try{ctrl=new AbortController();opts.signal=ctrl.signal;timer=setTimeout(function(){ctrl.abort();},12000);}catch(e){}
   return fetch(API_URL+path,opts).then(function(res){
+    if(timer)clearTimeout(timer);
     return res.json().catch(function(){return{};}).then(function(data){
       if(!res.ok||data.ok===false)throw new Error(data.error||("HTTP "+res.status));
       return data;
     });
+  }).catch(function(e){
+    if(timer)clearTimeout(timer);
+    if(e&&e.name==="AbortError")throw new Error("timeout");
+    throw e;
   });
 }
 function errMsg(e){
@@ -627,6 +634,7 @@ function errMsg(e){
   if(m==="payment_not_found")return "Pembayaran belum terbaca di blockchain — tunggu sebentar lalu tap Aktivasi lagi (tidak bayar ulang).";
   if(m==="tx_used")return "Transaksi itu sudah dipakai aktivasi akun lain.";
   if(m.indexOf("initData")>=0)return "Sesi Telegram tidak valid — tutup lalu buka lagi bot-nya.";
+  if(m==="timeout")return "Server lama menjawab (timeout) — jaringan lambat, mencoba lagi otomatis.";
   return "Gagal menghubungi server. Coba lagi sebentar.";
 }
 function jakartaToday(){try{return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Jakarta",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());}catch(e){return new Date().toISOString().slice(0,10);}}
@@ -678,14 +686,37 @@ function loadReferral(){
     renderMissions();
   }).catch(function(){});
 }
-var ME_OK=false,ME_TRIED_AT=0;
+var ME_OK=false,ME_TRIED_AT=0,ME_RETRIES=0,ME_TIMER=null;
+function apiBanner(msg){
+  var b=document.getElementById("api-banner");
+  if(!b){
+    b=document.createElement("div");b.id="api-banner";b.setAttribute("role","alert");
+    b.style.cssText="position:fixed;left:.75rem;right:.75rem;bottom:5.5rem;z-index:60;background:rgba(69,10,10,.96);border:1px solid rgba(252,165,165,.55);color:#fee2e2;border-radius:.9rem;padding:.75rem .9rem;font-size:13px;line-height:1.55;font-weight:600;box-shadow:0 18px 40px rgba(0,0,0,.5)";
+    document.body.appendChild(b);
+  }
+  if(!msg){b.style.display="none";return;}
+  b.style.display="block";b.textContent=msg;
+}
+function setBadge(txt){var mb=document.getElementById("mode-badge");if(mb)mb.textContent=txt;}
 function loadMe(silent){
   if(!LIVE)return Promise.resolve();
   ME_TRIED_AT=Date.now();
   var q=START_PARAM?("?start_param="+encodeURIComponent(START_PARAM)):"";
   return api("/me"+q).then(function(d){
-    ME_OK=true;applyMe(d);renderAll();return Promise.all([loadReferral(),loadLeaderboard()]);
-  }).catch(function(e){if(!silent)toast(errMsg(e));});
+    ME_OK=true;ME_RETRIES=0;if(ME_TIMER)clearTimeout(ME_TIMER);
+    apiBanner(null);setBadge("Live");
+    applyMe(d);renderAll();return Promise.all([loadReferral(),loadLeaderboard()]);
+  }).catch(function(e){
+    setBadge("Offline");
+    apiBanner(errMsg(e)+" (detail: "+String(e&&e.message||e)+")");
+    if(!silent)toast(errMsg(e));
+    if(!ME_OK&&ME_RETRIES<20){
+      ME_RETRIES++;
+      var wait=Math.min(3000*Math.pow(2,ME_RETRIES-1),30000);
+      if(ME_TIMER)clearTimeout(ME_TIMER);
+      ME_TIMER=setTimeout(function(){loadMe(true);},wait);
+    }
+  });
 }
 /* Telegram Android sering me-resume WebView Mini App tanpa reload:
    halaman lama (gagal /me sebelum server diperbaiki) tampil lagi apa adanya.
@@ -890,7 +921,7 @@ function renderNav(){
   }).join("");
   TABS.forEach(function(t){document.getElementById("tab-"+t[0]).classList.toggle("hidden",tab!==t[0]);});
 }
-function renderAll(){renderStats();renderMining();renderWallet();renderMissions();renderRanking();renderNav();}
+function renderAll(){[renderStats,renderMining,renderWallet,renderMissions,renderRanking,renderNav].forEach(function(f){try{f();}catch(e){if(window.console)console.error(e);}});}
 function setTab(t){tab=t;renderNav();if(t==="ranking"&&LIVE)loadLeaderboard();window.scrollTo({top:0,behavior:"smooth"});}
 
 /* ---------- connect wallet sheet ---------- */
@@ -1004,10 +1035,12 @@ function onWalletConnected(wallet){
   if(!wallet||!wallet.account||!wallet.account.address)return;
   var addr=rawToFriendly(wallet.account.address);
   var app=(wallet.device&&wallet.device.appName)||"TonConnect";
-  S.wallet=addr;S.walletApp=app;S.confirmDisconnect=false;closeConnect();renderAll();
+  S.wallet=addr;S.walletApp=app;S.confirmDisconnect=false;closeConnect();
   if(LIVE&&lastSavedWallet!==addr){
     lastSavedWallet=addr;
-    api("/wallet","POST",{wallet:addr}).then(function(){
+    var post=api("/wallet","POST",{wallet:addr});
+    renderAll();
+    post.then(function(){
       toast("Dompet terhubung lewat "+app+" — alamat asli tersimpan di server.");
       logAct("Dompet terhubung ("+app+")",0);renderAll();
     }).catch(function(e){lastSavedWallet=null;toast(errMsg(e));});
@@ -1337,13 +1370,17 @@ setInterval(function(){
 initTonConnect();
 renderAll();
 if(LIVE){
-  var mb=document.getElementById("mode-badge");if(mb)mb.textContent="Live";
+  var mb=document.getElementById("mode-badge");if(mb)mb.textContent="Menghubungkan…";
   var rt=document.getElementById("ref-mode-tag");if(rt)rt.textContent="Referral asli";
   var rn=document.getElementById("ref-link-note");if(rn)rn.textContent="(link kamu)";
   var rnote=document.getElementById("ref-note");
   if(rnote)rnote.innerHTML='Kode referral: <span id="ref-code" style="font-weight:700;letter-spacing:.14em;color:#bae6fd">ref_…</span>. Teman yang mulai lewat link kamu terlacak otomatis, langsung masuk daftar user referral di atas, dan bonus 10% kamu ditambahkan di setiap klaim mereka.';
   var fn=document.getElementById("footer-note");
   if(fn)fn.textContent="NDRs Quantum Mining terhubung ke server — saldo, klaim, dan penarikan tercatat asli. NDRs Token sudah live di mainnet TON dengan suplai 100.000.000.";
+  try{
+    var uid=TG&&TG.initDataUnsafe&&TG.initDataUnsafe.user&&TG.initDataUnsafe.user.id;
+    if(uid){S.telegramId=uid;REF_LINK="https://t.me/NDRsTokenQuantumEra_Bot?start=ref_"+uid;renderMissions();}
+  }catch(e){}
   loadMe();
 }
 })();
