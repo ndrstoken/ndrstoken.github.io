@@ -486,7 +486,11 @@ const MONETAG_ZONE_ID = "12603605";
    Di dalam Telegram (ada initData) semua saldo/klaim/WD dari
    server. Di luar Telegram (browser biasa) fallback lokal, design tidak berubah.
    ============================================================ */
-const API_URL = "https://ndrs-api2.aniwuzigika69.workers.dev";
+/* API utama di supabase.co (workers.dev diblokir DNS sebagian ISP Indonesia
+   -> timeout/Failed to fetch dari HP). workers.dev tetap cadangan. */
+const API_URLS = ["https://wnkuyzjqujcpplbtngbi.supabase.co/functions/v1/ndrs-api",
+                  "https://ndrs-api2.aniwuzigika69.workers.dev"];
+const API_URL = API_URLS[0];
 /* TonConnect asli: manifest harus ikut di-upload ke root GitHub Pages. */
 const TONCONNECT_MANIFEST_URL = "https://ndrstoken.github.io/tonconnect-manifest.json";
 /* PENTING: ganti placeholder ini dengan alamat wallet TON admin Rhoesda
@@ -605,15 +609,15 @@ function burst(txt){var b=document.getElementById("burst");b.textContent=txt;b.c
 function copyText(txt,ok){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){toast(ok);},function(){toast(txt);});}else toast(txt);}
 
 /* ---------- backend API (mode LIVE di Telegram) ---------- */
-function api(path,method,body){
+function apiOnce(base,path,method,body){
   var opts={method:method||"GET",headers:{"Content-Type":"application/json","X-Telegram-Init-Data":INIT_DATA}};
   if(body){body.start_param=START_PARAM;opts.body=JSON.stringify(body);}
   var ctrl=null,timer=null;
   try{ctrl=new AbortController();opts.signal=ctrl.signal;timer=setTimeout(function(){ctrl.abort();},12000);}catch(e){}
-  return fetch(API_URL+path,opts).then(function(res){
+  return fetch(base+path,opts).then(function(res){
     if(timer)clearTimeout(timer);
     return res.json().catch(function(){return{};}).then(function(data){
-      if(!res.ok||data.ok===false)throw new Error(data.error||("HTTP "+res.status));
+      if(!res.ok||data.ok===false){var err=new Error(data.error||("HTTP "+res.status));err.http=true;throw err;}
       return data;
     });
   }).catch(function(e){
@@ -621,6 +625,20 @@ function api(path,method,body){
     if(e&&e.name==="AbortError")throw new Error("timeout");
     throw e;
   });
+}
+function api(path,method,body){
+  /* Coba endpoint utama; kalau jaringan gagal/timeout (bukan error HTTP
+     dari server), otomatis coba endpoint cadangan. */
+  var i=0;
+  function attempt(){
+    return apiOnce(API_URLS[i],path,method,body).catch(function(e){
+      if(e&&e.http)throw e;
+      i++;
+      if(i<API_URLS.length)return attempt();
+      throw e;
+    });
+  }
+  return attempt();
 }
 function errMsg(e){
   var m=String(e&&e.message||e);
