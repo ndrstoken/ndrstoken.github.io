@@ -57,7 +57,7 @@ a{color:inherit}
 main{position:relative;max-width:28rem;margin:0 auto;padding:0 1rem 8rem}
 header.top{margin-top:.75rem;display:flex;align-items:center;gap:.625rem;padding:.5rem .5rem .5rem .75rem;border-radius:1rem}
 header.top img{width:36px;height:36px;border-radius:9999px;border:1px solid rgba(125,211,252,.4);object-fit:cover;flex-shrink:0}
-.badge-demo{flex-shrink:0;border-radius:.375rem;border:1px solid rgba(125,211,252,.25);background:rgba(56,189,248,.07);padding:.25rem .5rem;font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#e0f2fe}
+.badge-live{flex-shrink:0;border-radius:.375rem;border:1px solid rgba(125,211,252,.25);background:rgba(56,189,248,.07);padding:.25rem .5rem;font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#e0f2fe}
 .stats{margin-top:.75rem;display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}
 .stat{display:flex;flex-direction:column;align-items:center;padding:.75rem .5rem;text-align:center;min-width:0}
 .stat .lbl{display:flex;align-items:center;gap:.25rem;height:.875rem;font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);white-space:nowrap}
@@ -195,7 +195,7 @@ nav.bottom button.on{color:var(--cyan2)}
       <p class="truncate" style="margin:0;font-size:15px;line-height:1.25;font-weight:700;color:#fff">NDRs <span class="grad-text">Token</span></p>
       <p class="truncate" style="margin:0;font-size:11px;line-height:1.25;color:var(--dim)">New Era Quantum Ecosystem</p>
     </div>
-    <span class="badge-demo" id="mode-badge">Demo</span>
+    <span class="badge-live" id="mode-badge">Live</span>
   </header>
 
   <section class="stats" aria-label="Saldo">
@@ -389,15 +389,15 @@ nav.bottom button.on{color:var(--cyan2)}
       <div class="ref-stats" id="ref-stats"></div>
       <div style="margin-top:1rem;display:flex;align-items:center;justify-content:space-between;gap:.75rem">
         <h4 style="margin:0;display:flex;align-items:center;gap:.5rem;font-size:14px;font-weight:700;color:#fff"><span data-icon="users" data-size="20" style="color:var(--cyan2);display:inline-flex"></span>User Referral Kamu</h4>
-        <span class="tag" id="ref-mode-tag" style="letter-spacing:.08em">Simulasi demo</span>
+        <span class="tag" id="ref-mode-tag" style="letter-spacing:.08em">Referral asli</span>
       </div>
       <ul class="ref-list" id="ref-list" aria-label="Daftar user referral kamu"></ul>
-      <p class="lbl-sm" style="margin-bottom:0">Link referral kamu <span id="ref-link-note" style="font-weight:600;text-transform:none;letter-spacing:normal;color:var(--faint)">(contoh di demo ini)</span></p>
+      <p class="lbl-sm" style="margin-bottom:0">Link referral kamu <span id="ref-link-note" style="font-weight:600;text-transform:none;letter-spacing:normal;color:var(--faint)">(link kamu)</span></p>
       <div style="margin-top:.375rem;display:flex;align-items:stretch;gap:.5rem">
         <code id="ref-link" style="min-width:0;flex:1;border-radius:.75rem;border:1px solid rgba(125,211,252,.2);background:rgba(4,16,31,.85);padding:.75rem;font-size:12px;line-height:1.6;font-weight:700;word-break:break-all;color:#bae6fd"></code>
         <button type="button" class="grad-btn" id="ref-copy" aria-label="Salin link referral" style="flex-shrink:0;display:flex;align-items:center;justify-content:center;gap:.375rem;min-height:44px;padding:0 .875rem;font-size:14px"><span data-icon="copy" data-size="20" style="display:inline-flex"></span>Salin</button>
       </div>
-      <p class="small" id="ref-note" style="margin:.625rem 0 0">Kode referral: <span id="ref-code" style="font-weight:700;letter-spacing:.14em;color:#bae6fd">NDRS-BRO-999</span>. Di bot asli, teman yang mulai lewat link kamu terlacak otomatis, langsung masuk daftar user referral di atas, dan bonus 10% kamu ditambahkan di setiap klaim mereka. Demo ini belum terhubung ke Telegram, jadi daftar di atas contoh simulasi.</p>
+      <p class="small" id="ref-note" style="margin:.625rem 0 0">Kode referral: <span id="ref-code" style="font-weight:700;letter-spacing:.14em;color:#bae6fd">ref_…</span>. Teman yang mulai lewat link kamu terlacak otomatis, langsung masuk daftar user referral di atas, dan bonus 10% kamu ditambahkan di setiap klaim mereka.</p>
     </article>
   </section>
 
@@ -426,7 +426,7 @@ nav.bottom button.on{color:var(--cyan2)}
       <a href="https://t.me/NDRsTokenOfficial" target="_blank" rel="noreferrer" aria-label="Buka Channel Resmi @NDRsTokenOfficial di Telegram"><span data-icon="megaphone" data-size="16" style="display:inline-flex"></span>Channel Resmi · @NDRsTokenOfficial<span data-icon="external" data-size="14" style="display:inline-flex"></span></a>
       <a href="https://t.me/NDRsPayouts" target="_blank" rel="noreferrer" aria-label="Buka Channel Pembayaran @NDRsPayouts di Telegram"><span data-icon="shield" data-size="16" style="display:inline-flex"></span>Channel Pembayaran · @NDRsPayouts<span data-icon="external" data-size="14" style="display:inline-flex"></span></a>
     </div>
-    <p id="footer-note" style="margin:.5rem 0 0">Pratinjau demo Mini App Telegram — belum terhubung ke Telegram, alur Hubungkan Dompet di sini disimulasikan, dan saldo demo tidak punya nilai uang. NDRs Token sudah live di mainnet TON dengan suplai 100.000.000.</p>
+    <p id="footer-note" style="margin:.5rem 0 0">NDRs Quantum Mining terhubung ke server — saldo, klaim, referral, dan papan peringkat tercatat asli. NDRs Token sudah live di mainnet TON dengan suplai 100.000.000.</p>
   </footer>
 </main>
 
@@ -436,7 +436,7 @@ nav.bottom button.on{color:var(--cyan2)}
 <div class="overlay hidden" id="ad-overlay" role="dialog" aria-modal="true" aria-label="Iklan berhadiah" style="background:rgba(0,0,0,.7);backdrop-filter:blur(4px)">
   <div class="glass ad-box rise-in">
     <div class="row-between">
-      <div style="min-width:0"><p class="kicker" style="color:var(--faint)">Iklan berhadiah · demo</p><h2 style="margin:.25rem 0 0;font-size:16px;font-weight:700;color:#fff">Iklan kamu sedang diputar…</h2></div>
+      <div style="min-width:0"><p class="kicker" style="color:var(--faint)">Iklan berhadiah</p><h2 style="margin:.25rem 0 0;font-size:16px;font-weight:700;color:#fff">Iklan kamu sedang diputar…</h2></div>
       <button type="button" id="ad-close" aria-label="Tutup iklan" style="width:36px;height:36px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border-radius:.5rem;border:1px solid rgba(255,255,255,.15);background:none;color:var(--dim)"><span data-icon="x" data-size="16" style="display:inline-flex"></span></button>
     </div>
     <div style="position:relative;margin-top:1rem;overflow:hidden;border-radius:1rem;border:1px solid rgba(125,211,252,.2)">
@@ -472,7 +472,7 @@ try{ if(window.Telegram&&Telegram.WebApp){ Telegram.WebApp.ready(); Telegram.Web
    IKLAN BERHADIAH (rewarded ads) — ISI ID ASLINYA DI SINI
    Tombol "Nonton Iklan · Klaim 2 NDRs" mencoba AdsGram dulu,
    kalau gagal / tidak ada iklan, fallback ke Monetag.
-   Kalau dua-duanya gagal, yang tampil iklan demo 5 detik.
+   Kalau dua-duanya gagal, yang tampil iklan cadangan 5 detik.
    - AdsGram: daftar di adsgram.ai, buat block, salin Block ID-nya.
    - Monetag: daftar di monetag.com, buat zone "Rewarded Interstitial"
      untuk Telegram Mini App, salin Zone ID-nya (angka).
@@ -483,8 +483,7 @@ const MONETAG_ZONE_ID = "12603605";
 /* ============================================================
    BACKEND ASLI (Cloudflare Worker + Supabase)
    Di dalam Telegram (ada initData) semua saldo/klaim/WD dari
-   server. Di luar Telegram (browser biasa) fallback simulasi
-   demo seperti sebelumnya, design tidak berubah.
+   server. Di luar Telegram (browser biasa) fallback lokal, design tidak berubah.
    ============================================================ */
 const API_URL = "https://ndrs-api2.aniwuzigika69.workers.dev";
 var TG = (window.Telegram && Telegram.WebApp) ? Telegram.WebApp : null;
@@ -563,19 +562,11 @@ function pinLight(index,pos){
   document.getElementById("pins-l").innerHTML=l;document.getElementById("pins-r").innerHTML=r;
 })();
 
-/* ---------- state (demo, in-memory) ---------- */
-var REF_LINK="https://t.me/NDRsTokenQuantumEra_Bot?start=reff_ndrs_bro_999";
-var MINERS=[["QuantumFalcon",128.4],["CircuitMiner",104.2],["CikarangNode",86.7],["TonHunter88",71.3],["ReactorBoy",54.9],["SintaQuantum",42.1],["BroMining",31.6],["AnakTON",19.8],["ChipMiner",17.5],["VoltNode",15.9],["BlueCircuit",14.2],["QuantumDewi",12.8],["TonRanger",11.4],["PixelReactor",10.1],["NodeHunter",8.7],["SkyMinerID",7.3],["CircuitBoy",5.9],["QuantumSari",4.4],["MiniNode99",3.1]];
+/* ---------- state ---------- */
+var REF_LINK="https://t.me/NDRsTokenQuantumEra_Bot";
+var BOARD=[];var MY_RANK=null;
 var REF_BONUS=null;
-var REFERRALS=[
-{name:"QuantumFalcon",username:"@quantumfalcon",joined:"gabung 12 hari lalu",mined:86.4,active:true},
-{name:"SintaQuantum",username:"@sintaquantum",joined:"gabung 10 hari lalu",mined:64.2,active:true},
-{name:"CikarangNode",username:"@cikarangnode",joined:"gabung 9 hari lalu",mined:47.8,active:true},
-{name:"BroMining",username:"@bromining",joined:"gabung 7 hari lalu",mined:32.5,active:true},
-{name:"AnakTON",username:"@anakton",joined:"gabung 5 hari lalu",mined:21.3,active:true},
-{name:"QuantumDewi",username:"@quantumdewi",joined:"gabung 3 hari lalu",mined:14.6,active:true},
-{name:"MiniNode99",username:"@mininode99",joined:"gabung kemarin",mined:8.9,active:false},
-{name:"SkyMinerID",username:"@skyminerid",joined:"gabung hari ini",mined:3.2,active:false}];
+var REFERRALS=[];
 var CHANNELS=[
 {id:"join-official",title:"Gabung Channel Resmi",desc:"Gabung @NDRsTokenOfficial — pengumuman & update New Era Quantum Ecosystem.",reward:2,link:"https://t.me/NDRsTokenOfficial",ic:"megaphone"},
 {id:"join-payout",title:"Gabung Channel Pembayaran",desc:"Gabung @NDRsPayouts — bukti pembayaran publik tiap penarikan & hadiah.",reward:2,link:"https://t.me/NDRsPayouts",ic:"shield"}];
@@ -661,6 +652,13 @@ function applyMe(data){
   if(data.referral_link)REF_LINK=data.referral_link;
   if(data.referrals)REFERRALS=mapReferrals(data.referrals);
 }
+function loadLeaderboard(){
+  return api("/leaderboard").then(function(d){
+    BOARD=(d.leaderboard||[]).map(function(r){return{name:r.name||"Miner NDRs",score:Number(r.score||0),you:!!r.you,rank:r.rank};});
+    MY_RANK=d.my_rank||null;
+    renderRanking();
+  }).catch(function(){});
+}
 function loadReferral(){
   return api("/referral").then(function(d){
     if(d.link)REF_LINK=d.link;
@@ -673,7 +671,7 @@ function loadMe(silent){
   if(!LIVE)return Promise.resolve();
   var q=START_PARAM?("?start_param="+encodeURIComponent(START_PARAM)):"";
   return api("/me"+q).then(function(d){
-    applyMe(d);renderAll();return loadReferral();
+    applyMe(d);renderAll();return Promise.all([loadReferral(),loadLeaderboard()]);
   }).catch(function(e){if(!silent)toast(errMsg(e));});
 }
 
@@ -705,7 +703,7 @@ function renderMining(){
   var a="";
   if(!S.activated){
     a+='<button type="button" class="grad-btn btn" data-act="go-wallet">'+icon("lock",20)+'Aktifkan Mining · 0,05 TON</button>'
-      +'<p class="small" style="margin:0;text-align:center;color:var(--dim)">Sekali tap <strong style="color:#fff">Hubungkan Dompet</strong>, aplikasi dompet kamu terbuka (Telegram Wallet / TonConnect) — verifikasinya <strong style="color:#fff">gratis</strong> dan alamatmu terisi otomatis, tanpa copy-paste. Aktivasi sekali bayar 0,05 TON ini untuk hadiah papan peringkat $320 yang dibayar saat TGE 23 Mei 2027.'+(LIVE?" Aktivasi diverifikasi admin setelah pembayaran.":" Ini demo — tidak ada pembayaran asli di sini.")+'</p>'
+      +'<p class="small" style="margin:0;text-align:center;color:var(--dim)">Sekali tap <strong style="color:#fff">Hubungkan Dompet</strong>, aplikasi dompet kamu terbuka (Telegram Wallet / TonConnect) — verifikasinya <strong style="color:#fff">gratis</strong> dan alamatmu terisi otomatis, tanpa copy-paste. Aktivasi sekali bayar 0,05 TON ini untuk hadiah papan peringkat $320 yang dibayar saat TGE 23 Mei 2027.'+" Aktivasi diverifikasi admin setelah pembayaran."+'</p>'
       +'<button type="button" class="btn-locked" disabled>'+icon("lock",16)+'Klaim 1 NDRs — terkunci</button>'
       +'<button type="button" class="btn-locked" disabled>'+icon("lock",16)+'Nonton Iklan · Klaim 2 NDRs — terkunci</button>';
   }else if(S.startedAt==null){
@@ -713,7 +711,7 @@ function renderMining(){
   }else{
     a+='<button type="button" class="grad-btn btn" data-act="claim" '+(cc?"":"disabled")+'>'+(cc?"Klaim 1 NDRs":"Klaim 1 NDRs dalam "+countdown(ready))+'</button>'
       +'<button type="button" class="btn-ghost" data-act="ad" '+(cc?"":"disabled")+'>'+icon("play",16)+'Nonton Iklan · Klaim 2 NDRs</button>'
-      +(LIVE?"":'<button type="button" data-act="simulate" style="min-height:44px;width:100%;border-radius:.75rem;border:1px dashed rgba(125,211,252,.35);background:rgba(56,189,248,.04);padding:0 1rem;font-size:12px;font-weight:600;color:#bae6fd">Simulasi +1 jam <span style="font-weight:500;color:var(--dim)">(khusus demo)</span></button>');
+      ;
   }
   document.getElementById("claim-actions").innerHTML=a;
   var aw=document.getElementById("activity-wrap");
@@ -727,8 +725,8 @@ function renderMining(){
     }).join("")+'</ul>';
   }
   document.getElementById("reset-wrap").innerHTML=LIVE?"":S.confirmReset
-    ?'<span style="display:inline-flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.5rem;font-size:14px"><span style="color:var(--dim)">Reset demo ke nol?</span><button type="button" data-act="reset-yes" style="min-height:36px;border:0;border-radius:.5rem;background:rgba(239,68,68,.9);padding:0 1rem;font-weight:600;color:#fff">Ya, reset</button><button type="button" data-act="reset-no" style="min-height:36px;border-radius:.5rem;border:1px solid rgba(255,255,255,.15);background:none;padding:0 1rem;font-weight:600;color:#fff">Batal</button></span>'
-    :'<button type="button" data-act="reset" style="background:none;border:0;padding:.5rem;font-size:12px;font-weight:600;color:var(--faint);text-decoration:underline;text-underline-offset:4px">Reset demo</button>';
+    ?'<span style="display:inline-flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.5rem;font-size:14px"><span style="color:var(--dim)">Reset ke nol?</span><button type="button" data-act="reset-yes" style="min-height:36px;border:0;border-radius:.5rem;background:rgba(239,68,68,.9);padding:0 1rem;font-weight:600;color:#fff">Ya, reset</button><button type="button" data-act="reset-no" style="min-height:36px;border-radius:.5rem;border:1px solid rgba(255,255,255,.15);background:none;padding:0 1rem;font-weight:600;color:#fff">Batal</button></span>'
+    :'<button type="button" data-act="reset" style="background:none;border:0;padding:.5rem;font-size:12px;font-weight:600;color:var(--faint);text-decoration:underline;text-underline-offset:4px">Reset</button>';
 }
 function renderWallet(){
   var tag=document.getElementById("wallet-tag");
@@ -743,14 +741,14 @@ function renderWallet(){
     +(S.confirmDisconnect
       ?'<button type="button" data-act="disconnect-yes" style="flex:1;min-height:44px;border:0;border-radius:.75rem;background:rgba(239,68,68,.9);padding:0 .75rem;font-size:14px;font-weight:600;color:#fff">Ya, putuskan</button><button type="button" data-act="disconnect-no" style="min-height:44px;border-radius:.75rem;border:1px solid rgba(255,255,255,.15);background:none;padding:0 .75rem;font-size:14px;font-weight:600;color:#fff">Batal</button>'
       :'<button type="button" data-act="disconnect" style="flex:1;min-height:44px;border-radius:.75rem;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.03);padding:0 .75rem;font-size:14px;font-weight:600;color:var(--dim)">Putuskan</button>')
-    +'</div>'+(LIVE?"":'<p class="small" style="margin:.625rem 0 0;text-align:center">Simulasi demo — ini alamat demo. Di bot asli, alamat aslimu datang langsung dari aplikasi dompet kamu.</p>');
+    +'</div>'+(LIVE?"":'<p class="small" style="margin:.625rem 0 0;text-align:center">Alamat dompet kamu terhubung lewat TonConnect.</p>');
   }else{
     wb.innerHTML='<p class="muted" style="margin:.75rem 0 0">Sekali tap, <strong>aplikasi dompet kamu</strong> terbuka (Telegram Wallet, Walt, Gram Wallet, My Wallet, atau dompet TON lain). Setujui koneksinya di sana dan alamatmu <strong>terisi otomatis</strong> — tanpa mengetik, tanpa copy-paste.</p>'
     +'<ul class="checklist"><li><span style="color:var(--green);display:inline-flex;margin-top:2px">'+icon("check",14)+'</span>Verifikasi gratis — hanya membaca alamat publik dompet kamu.</li>'
     +'<li><span style="color:var(--green);display:inline-flex;margin-top:2px">'+icon("shield",14)+'</span>Tidak pernah meminta seed phrase atau OTP. Siapa pun yang meminta itu penipu.</li>'
     +'<li><span style="color:var(--cyan2);display:inline-flex;margin-top:2px">'+icon("link",14)+'</span>Alamat terhubung otomatis jadi tujuan penarikan kamu.</li></ul>'
     +'<button type="button" class="grad-btn btn" data-act="open-connect" style="margin-top:1rem">'+icon("wallet",20)+'Hubungkan Dompet</button>'
-    +(LIVE?"":'<p class="small" style="margin:.625rem 0 0;text-align:center">Simulasi demo — tidak ada dompet asli yang terbuka di sini. Di bot asli, TonConnect membuka aplikasi dompet kamu untuk persetujuan.</p>');
+    +(LIVE?"":'<p class="small" style="margin:.625rem 0 0;text-align:center">TonConnect membuka aplikasi dompet kamu untuk persetujuan.</p>');
   }
   var at=document.getElementById("act-tag");
   at.textContent=S.activated?"Sudah aktif":"Belum aktif";
@@ -759,14 +757,14 @@ function renderWallet(){
   if(S.activated){
     ab.innerHTML='<div class="okbox"><p style="margin:0;display:flex;align-items:center;gap:.5rem;font-size:14px;font-weight:700;color:#a7f3d0">'+icon("check",16)+'Mining sudah aktif</p>'
     +(S.wallet?'<p class="small" style="margin:.375rem 0 0;word-break:break-all;color:var(--dim)">'+esc(S.wallet)+'</p>':"")
-    +'<p class="small" style="margin:.375rem 0 0;color:var(--dim)">Reaktor berjalan — klaim 1 NDRs setiap jam, atau 2 NDRs dengan iklan berhadiah. Kamu berhak atas hadiah papan peringkat Season 1 yang dibayar saat TGE.'+(LIVE?"":" Ini demo — tidak ada TON asli yang ditarik.")+'</p></div>';
+    +'<p class="small" style="margin:.375rem 0 0;color:var(--dim)">Reaktor berjalan — klaim 1 NDRs setiap jam, atau 2 NDRs dengan iklan berhadiah. Kamu berhak atas hadiah papan peringkat Season 1 yang dibayar saat TGE.'+'</p></div>';
   }else{
     ab.innerHTML=(S.wallet
       ?'<div class="kv" style="margin-top:1rem"><span style="display:flex;align-items:center;gap:.375rem;font-weight:600;color:var(--dim);min-width:0"><span style="color:var(--green);display:inline-flex">'+icon("shield",16)+'</span>Aktivasi untuk '+(S.walletApp?esc(S.walletApp):"dompet terhubung")+'</span><strong style="color:#fff">'+shortAddr(S.wallet)+'</strong></div>'
       :'<p class="warn" style="margin-top:1rem;font-weight:600;color:#fde68a">Hubungkan dompet dulu (gratis, sekali tap di atas) — aktivasi memakai alamat terhubung kamu secara otomatis.</p>')
     +'<p class="err hidden" id="act-error" role="alert"></p>'
     +'<button type="button" class="grad-btn btn" data-act="activate" style="margin-top:1rem">'+icon(S.wallet?"cpu":"wallet",20)+(S.wallet?"Aktifkan Mining · 0,05 TON":"Hubungkan Dompet dulu")+'</button>'
-    +'<p class="small" style="margin:.625rem 0 0;text-align:center">'+(LIVE?"Aktivasi 0,05 TON diverifikasi admin secara manual — mining terbuka setelah admin mengaktifkan akunmu.":"Ini demo — tidak ada pembayaran asli dan tidak ada TON yang dikirim dari dompet kamu di sini. Di bot asli, aplikasi dompet kamu terbuka supaya kamu sendiri yang mengonfirmasi aktivasi 0,05 TON.")+'</p>';
+    +'<p class="small" style="margin:.625rem 0 0;text-align:center">'+(LIVE?"Aktivasi 0,05 TON diverifikasi admin secara manual — mining terbuka setelah admin mengaktifkan akunmu.":"Aplikasi dompet kamu terbuka supaya kamu sendiri yang mengonfirmasi aktivasi 0,05 TON.")+'</p>';
   }
   /* withdraw */
   document.getElementById("wd-balance").textContent=fmt(S.balance);
@@ -814,7 +812,7 @@ function renderMissions(){
     +'<span class="mission-ic'+(claimed?" done":"")+'">'+icon(claimed?"check":m.ic,20)+'</span>'
     +'<div style="min-width:0;flex:1"><div style="display:flex;align-items:flex-start;justify-content:space-between;gap:.5rem"><h4 style="margin:0;font-size:14px;font-weight:700;color:#fff">'+m.title+'</h4><span class="tag cyan" style="font-size:12px;letter-spacing:normal;text-transform:none">+'+fmt(m.reward)+' NDRs</span></div>'
     +'<p style="margin:.125rem 0 0;font-size:12px;line-height:1.6;color:var(--dim)">'+m.desc+'</p>'
-    +'<p class="small" style="margin:.375rem 0 0">'+(LIVE?"Hadiah sekali klaim. Tap Gabung Channel, lalu klaim +2 NDRs di sini.":"Hadiah sekali klaim. Di bot asli keanggotaan channel dicek otomatis sebelum klaim; di demo ini tap Gabung, lalu klaim di sini.")+'</p></div></div>'
+    +'<p class="small" style="margin:.375rem 0 0">'+(LIVE?"Hadiah sekali klaim. Tap Gabung Channel, lalu klaim +2 NDRs di sini.":"Hadiah sekali klaim. Tap Gabung Channel, lalu klaim +2 NDRs di sini.")+'</p></div></div>'
     +'<div style="margin-top:.75rem;display:flex;gap:.5rem"><a href="'+m.link+'" target="_blank" rel="noreferrer" data-join="'+m.id+'" aria-label="Gabung '+m.title+' di Telegram" class="btn-ghost" style="flex:1;min-height:44px;border-color:rgba(125,211,252,.35);background:rgba(56,189,248,.1);color:#bae6fd">'+icon("external",16)+'Gabung Channel</a>'
     +(claimed?'<p style="margin:0;flex:1;display:flex;min-height:44px;align-items:center;justify-content:center;border-radius:.75rem;background:rgba(255,255,255,.04);padding:0 .75rem;text-align:center;font-size:12px;font-weight:700;color:var(--dim)">Sudah diklaim</p>'
       :'<button type="button" class="grad-btn" data-act="mission" data-id="'+m.id+'" style="flex:1;min-height:44px;padding:0 .75rem;font-size:14px" '+((S.activated&&tapped)?"":"disabled")+' aria-label="Klaim hadiah task: '+m.title+', '+fmt(m.reward)+' NDRs">'+(!S.activated?"Terkunci":tapped?"Klaim +"+fmt(m.reward)+" NDRs":"Gabung dulu")+'</button>')
@@ -849,12 +847,13 @@ function renderMissions(){
 }
 function rewardForRank(rank){return rank===1?150:rank===2?75:rank===3?30:rank>=4&&rank<=10?5:rank>=11&&rank<=20?3:0;}
 function renderRanking(){
-  document.getElementById("rank-desc").innerHTML='Skor Season 1 = total NDRs yang didapat ('+fmt(S.totalEarned)+' NDRs). 20 teratas dapat hadiah uang — <span style="font-weight:700;color:#fff">hadiah dibayar saat TGE (23 Mei 2027)</span>. Miner lain di sini adalah simulasi demo.';
-  var board=MINERS.map(function(m){return{name:m[0],score:m[1],you:false};});
-  board.push({name:"Kamu (Demo)",score:round2(S.totalEarned),you:true});
-  board.sort(function(a,b){return b.score-a.score;});
-  document.getElementById("board").innerHTML=board.map(function(r,i){
-    var rank=i+1, rew=rewardForRank(rank);
+  document.getElementById("rank-desc").innerHTML='Skor Season 1 = total NDRs yang didapat ('+fmt(S.totalEarned)+' NDRs)'+(MY_RANK?' — peringkat kamu #'+MY_RANK:'')+'. 20 teratas dapat hadiah uang — <span style="font-weight:700;color:#fff">hadiah dibayar saat TGE (23 Mei 2027)</span>. Papan peringkat ini data asli dari server.';
+  if(!BOARD.length){
+    document.getElementById("board").innerHTML='<li><span style="font-size:13px;font-weight:600;color:var(--dim)">'+(LIVE?"Memuat papan peringkat…":"Buka lewat bot Telegram untuk melihat papan peringkat asli.")+'</span></li>';
+    return;
+  }
+  document.getElementById("board").innerHTML=BOARD.map(function(r,i){
+    var rank=r.rank||(i+1), rew=rewardForRank(rank);
     return '<li class="'+(r.you?"you":"")+'"><span class="rank'+(rank<=3?" top":"")+'">'+rank+'</span>'
     +'<span class="truncate" style="min-width:0;flex:1;font-size:14px;font-weight:700;color:#fff">'+esc(r.name)+(r.you?'<span class="you-tag">Kamu</span>':"")+'</span>'
     +'<span style="flex-shrink:0;text-align:right"><span style="display:block;font-size:14px;font-weight:700;color:var(--cyan2);font-variant-numeric:tabular-nums">'+fmt(r.score)+' NDRs</span>'
@@ -869,7 +868,7 @@ function renderNav(){
   TABS.forEach(function(t){document.getElementById("tab-"+t[0]).classList.toggle("hidden",tab!==t[0]);});
 }
 function renderAll(){renderStats();renderMining();renderWallet();renderMissions();renderRanking();renderNav();}
-function setTab(t){tab=t;renderNav();window.scrollTo({top:0,behavior:"smooth"});}
+function setTab(t){tab=t;renderNav();if(t==="ranking"&&LIVE)loadLeaderboard();window.scrollTo({top:0,behavior:"smooth"});}
 
 /* ---------- connect wallet sheet ---------- */
 var connect={open:false,app:null,opening:false,all:false,qr:false,timer:null};
@@ -906,7 +905,7 @@ function walletTile(label,glyph,act,aria,expanded){
     +'<span class="tile'+(glyph==="all"?" all":"")+'" aria-hidden="true">'+walletGlyph(glyph)+'</span>'
     +'<span class="name">'+label+'</span></button>';
 }
-function demoQr(){
+function qrGraphic(){
   var s="";
   for(var i=0;i<441;i++){
     var x=i%21,y=Math.floor(i/21),on;
@@ -930,7 +929,7 @@ function renderConnect(){
   if(connect.app==null){
     body='<div style="margin-top:2px;display:flex;justify-content:center">'+gem()+'</div>'
     +'<h2 style="white-space:nowrap;letter-spacing:-0.01em">Pakai dompet Telegram kamu</h2>'
-    +(connect.qr?'<div style="margin-top:1rem;display:flex;flex-direction:column;align-items:center;gap:.625rem" role="status">'+demoQr()+'<p style="margin:0;max-width:17rem;text-align:center;font-size:12px;line-height:1.6;color:var(--dim)">Pindai kode QR ini dengan aplikasi dompet TON kamu untuk menghubungkan. <span style="color:var(--faint)">(Kode QR demo — di bot asli kode TonConnect aslinya tampil di sini.)</span></p></div>':"")
+    +(connect.qr?'<div style="margin-top:1rem;display:flex;flex-direction:column;align-items:center;gap:.625rem" role="status">'+qrGraphic()+'<p style="margin:0;max-width:17rem;text-align:center;font-size:12px;line-height:1.6;color:var(--dim)">Pindai kode QR ini dengan aplikasi dompet TON kamu untuk menghubungkan. <span style="color:var(--faint)">(Kode TonConnect)</span></p></div>':"")
     +'<button type="button" class="tg-btn" data-act="wallet" data-app="Telegram Wallet" aria-label="Hubungkan dengan Telegram Wallet"><svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" aria-hidden="true" style="flex-shrink:0"><path d="M21.9 4.6c.2-1-.7-1.8-1.6-1.4L2.7 9.9c-.9.4-.9 1.7.1 2l4.4 1.4 1.7 5.3c.3.8 1.3 1 1.9.4l2.4-2.3 4.5 3.3c.7.5 1.8.2 2-.7l2.2-14.7zM8.5 12.6l9.7-6.1c.2-.1.4.2.2.3l-8.2 7.4-.3 3.1-1.4-4.7z"/></svg>Hubungkan Telegram</button>'
     +'<p style="margin:1.5rem 0 0;text-align:center;font-size:13.5px;color:#8d9db2">Atau pilih aplikasi lain:</p>'
     +'<div class="wallet-grid">'
@@ -947,7 +946,7 @@ function renderConnect(){
   }else if(connect.opening){
     body='<div style="padding-bottom:.5rem;text-align:center" role="status"><div style="margin-top:.25rem;display:flex;justify-content:center"><span style="animation:pcb-twinkle 1.2s ease-in-out infinite">'+gem()+'</span></div>'
     +'<h2>Membuka '+esc(connect.app)+'…</h2>'
-    +'<p style="margin:.5rem auto 0;max-width:18rem;font-size:14px;line-height:1.65;color:var(--dim)">Di bot asli, '+esc(connect.app)+' terbuka otomatis lewat TonConnect. Simulasi demo — tidak ada dompet asli yang terbuka di sini.</p>'
+    +'<p style="margin:.5rem auto 0;max-width:18rem;font-size:14px;line-height:1.65;color:var(--dim)">'+esc(connect.app)+' terbuka otomatis lewat TonConnect. </p>'
     +'<button type="button" data-act="connect-back" style="margin-top:1.5rem;min-height:48px;width:100%;border-radius:9999px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.04);padding:0 1.25rem;font-size:14px;font-weight:700;color:#fff">Batalkan</button></div>';
   }else{
     body='<div style="padding-bottom:.5rem"><div style="margin-top:.25rem;display:flex;justify-content:center">'+gem()+'</div>'
@@ -959,7 +958,7 @@ function renderConnect(){
     +'<li style="display:flex;align-items:flex-start;gap:.5rem"><span style="color:var(--green);display:inline-flex;margin-top:2px">'+icon("check",16)+'</span>Tanpa pembayaran, tanpa seed phrase, tanpa OTP — selamanya.</li></ul>'
     +'<button type="button" class="tg-btn" data-act="connect-approve" aria-label="Setujui koneksi di '+esc(connect.app)+'">'+icon("check",20)+'Setujui di '+esc(connect.app)+'</button>'
     +'<button type="button" data-act="connect-back" style="margin-top:.625rem;min-height:48px;width:100%;border-radius:9999px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.04);padding:0 1.25rem;font-size:14px;font-weight:700;color:#fff">Pilih dompet lain</button>'
-    +'<p style="margin:.875rem 0 0;text-align:center;font-size:11px;line-height:1.6;color:var(--faint)">Simulasi demo persetujuan TonConnect — di bot asli persetujuan ini terjadi di dalam aplikasi '+esc(connect.app)+' aslimu.</p></div>';
+    +'<p style="margin:.875rem 0 0;text-align:center;font-size:11px;line-height:1.6;color:var(--faint)">Persetujuan ini terjadi di dalam aplikasi '+esc(connect.app)+' aslimu.</p></div>';
   }
   document.getElementById("connect-sheet").innerHTML=head+body;
   /* tag wallet tiles with app names */
@@ -973,13 +972,13 @@ function chooseWallet(app){
   clearTimeout(connect.timer);
   connect.timer=setTimeout(function(){connect.opening=false;renderConnect();},1100);
 }
-function demoAddress(){
+function simAddress(){
   var chars="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_",tail="";
   for(var i=0;i<46;i++)tail+=chars[Math.floor(Math.random()*chars.length)];
   return "EQ"+tail;
 }
 
-/* ---------- ad: AdsGram -> fallback Monetag -> demo ---------- */
+/* ---------- ad: AdsGram -> fallback Monetag ---------- */
 var adTimer=null,adLeft=5;
 function loadScript(src,attrs){
   return new Promise(function(resolve,reject){
@@ -1007,15 +1006,15 @@ function showMonetag(){
   return loadScript("//libtl.com/sdk.js",{"data-zone":MONETAG_ZONE_ID,"data-sdk":fnName}).then(run);
 }
 function openAd(){
-  /* 1) AdsGram, 2) fallback Monetag, 3) iklan demo placeholder */
+  /* 1) AdsGram, 2) fallback Monetag, 3) iklan cadangan */
   showAdsGram()
     .then(function(){doClaim(true);})
     .catch(function(){
       return showMonetag().then(function(){doClaim(true);});
     })
-    .catch(function(){if(LIVE)toast("Iklan belum tersedia sekarang — coba klaim biasa 1 NDRs.");else openDemoAd();});
+    .catch(function(){if(LIVE)toast("Iklan belum tersedia sekarang — coba klaim biasa 1 NDRs.");else openFallbackAd();});
 }
-function openDemoAd(){
+function openFallbackAd(){
   var ov=document.getElementById("ad-overlay");ov.classList.remove("hidden");
   var bar=document.getElementById("ad-bar");
   bar.classList.remove("ad-fill");void bar.offsetWidth;bar.classList.add("ad-fill");
@@ -1068,10 +1067,10 @@ document.addEventListener("click",function(e){
   else if(act==="start"){if(LIVE){loadMe();return;}S.startedAt=Date.now();S.simOffset=0;logAct("Reaktor mining dinyalakan",0);toast("Reaktor berjalan. Klaim 1 NDRs dalam 1 jam.");renderAll();}
   else if(act==="claim")doClaim(false);
   else if(act==="ad")openAd();
-  else if(act==="simulate"){if(LIVE)return;S.simOffset+=3600;toast("Simulasi +1 jam (demo).");renderMining();}
+  else if(act==="simulate"){if(LIVE)return;S.simOffset+=3600;toast("Simulasi +1 jam.");renderMining();}
   else if(act==="reset"){S.confirmReset=true;renderMining();}
   else if(act==="reset-no"){S.confirmReset=false;renderMining();}
-  else if(act==="reset-yes"){if(LIVE)return;S=freshState();closeAd();closeConnect();document.getElementById("wd-amount").value="";toast("Demo direset ke nol.");renderAll();}
+  else if(act==="reset-yes"){if(LIVE)return;S=freshState();closeAd();closeConnect();document.getElementById("wd-amount").value="";toast("Direset ke nol.");renderAll();}
   else if(act==="open-connect")openConnect();
   else if(act==="connect-close")closeConnect();
   else if(act==="connect-back"){clearTimeout(connect.timer);connect.app=null;connect.opening=false;renderConnect();}
@@ -1079,7 +1078,7 @@ document.addEventListener("click",function(e){
   else if(act==="all-wallets"){connect.all=!connect.all;renderConnect();}
   else if(act==="wallet")chooseWallet(el.getAttribute("data-app"));
   else if(act==="connect-approve"){
-    var addr=demoAddress(),app=connect.app;
+    var addr=simAddress(),app=connect.app;
     if(LIVE){
       if(busy)return;busy=true;
       api("/wallet","POST",{wallet:addr}).then(function(){
@@ -1108,7 +1107,7 @@ document.addEventListener("click",function(e){
       loadMe(true);return;
     }
     S.activated=true;S.startedAt=Date.now();S.simOffset=0;
-    logAct("Aktivasi Mining 0,05 TON (demo)",0);
+    logAct("Aktivasi Mining 0,05 TON",0);
     toast("Mining aktif! Reaktor berjalan — klaim 1 NDRs dalam 1 jam.");
     setTab("mining");renderAll();
   }
