@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Michroma&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
 <script src='//libtl.com/sdk.js' data-zone='12603605' data-sdk='show_12603605'></script>
 <style>
 :root{color-scheme:dark;--bg:#050d1a;--text:#e8f1fb;--dim:#a7b8cc;--faint:#7d90a8;--cyan:#38bdf8;--cyan2:#7dd3fc;--amber:#fcd34d;--green:#6ee7b7;--red:#fca5a5}
@@ -486,6 +487,13 @@ const MONETAG_ZONE_ID = "12603605";
    server. Di luar Telegram (browser biasa) fallback lokal, design tidak berubah.
    ============================================================ */
 const API_URL = "https://ndrs-api2.aniwuzigika69.workers.dev";
+/* TonConnect asli: manifest harus ikut di-upload ke root GitHub Pages. */
+const TONCONNECT_MANIFEST_URL = "https://ndrstoken.github.io/tonconnect-manifest.json";
+/* PENTING: ganti placeholder ini dengan alamat wallet TON admin Rhoesda
+   (EQ.../UQ...) sebelum aktivasi dibuka. Selama masih placeholder,
+   tombol aktivasi TIDAK mengirim transaksi apa pun. */
+const ACTIVATION_WALLET = "UQDRwsgjN0hELxOen2Dc2HFReUHnCqDPEPNqi4BOqisSbj8M";
+const ACTIVATION_AMOUNT_NANO = "50000000"; /* 0,05 TON */
 var TG = (window.Telegram && Telegram.WebApp) ? Telegram.WebApp : null;
 var INIT_DATA = TG ? (TG.initData || "") : "";
 var LIVE = !!INIT_DATA;
@@ -965,7 +973,75 @@ function renderConnect(){
   var names=["Walt","Gram Wallet","My Wallet",null,"Tonkeeper","MyTonWallet"],tiles=document.querySelectorAll('#connect-sheet [data-act="wallet"]');
   tiles.forEach(function(el,i){ if(!el.getAttribute("data-app")) el.setAttribute("data-app",names[i-1]||""); });
 }
-function openConnect(){connect={open:true,app:null,opening:false,all:false,qr:false,timer:null};renderConnect();}
+/* ---------- TonConnect asli (semua wallet TON) ---------- */
+var tonConnectUI=null,lastSavedWallet=null;
+function crc16(bytes){var crc=0;for(var i=0;i<bytes.length;i++){crc^=bytes[i]<<8;for(var j=0;j<8;j++)crc=(crc&0x8000)?((crc<<1)^0x1021):(crc<<1);crc&=0xffff;}return crc;}
+function rawToFriendly(raw){
+  var m=String(raw||"").match(/^(-?\d+):([0-9a-fA-F]{64})$/);if(!m)return String(raw||"");
+  var wc=parseInt(m[1],10),bytes=[0x51,wc<0?0xff:wc&0xff];
+  for(var i=0;i<64;i+=2)bytes.push(parseInt(m[2].substr(i,2),16));
+  var crc=crc16(bytes);bytes.push(crc>>8,crc&0xff);
+  var bin="";bytes.forEach(function(b){bin+=String.fromCharCode(b);});
+  return btoa(bin).replace(/\+/g,"-").replace(/\//g,"_");
+}
+function isTonAddress(a){return /^[EU]Q[A-Za-z0-9_-]{46}$/.test(String(a||""))||/^-?\d+:[0-9a-fA-F]{64}$/.test(String(a||""));}
+function onWalletConnected(wallet){
+  if(!wallet||!wallet.account||!wallet.account.address)return;
+  var addr=rawToFriendly(wallet.account.address);
+  var app=(wallet.device&&wallet.device.appName)||"TonConnect";
+  S.wallet=addr;S.walletApp=app;S.confirmDisconnect=false;closeConnect();renderAll();
+  if(LIVE&&lastSavedWallet!==addr){
+    lastSavedWallet=addr;
+    api("/wallet","POST",{wallet:addr}).then(function(){
+      toast("Dompet terhubung lewat "+app+" — alamat asli tersimpan di server.");
+      logAct("Dompet terhubung ("+app+")",0);renderAll();
+    }).catch(function(e){lastSavedWallet=null;toast(errMsg(e));});
+  }else if(!LIVE){
+    toast("Dompet terhubung lewat "+app+" — terverifikasi gratis.");
+    logAct("Dompet terhubung ("+app+")",0);renderAll();
+  }
+}
+function initTonConnect(){
+  if(tonConnectUI)return tonConnectUI;
+  if(!window.TON_CONNECT_UI||!TON_CONNECT_UI.TonConnectUI)return null;
+  try{
+    tonConnectUI=new TON_CONNECT_UI.TonConnectUI({manifestUrl:TONCONNECT_MANIFEST_URL});
+    tonConnectUI.onStatusChange(function(wallet){if(wallet)onWalletConnected(wallet);});
+  }catch(e){tonConnectUI=null;}
+  return tonConnectUI;
+}
+function openConnect(){
+  var ui=initTonConnect();
+  if(ui){
+    if(ui.connected&&ui.wallet){onWalletConnected(ui.wallet);return;}
+    ui.connectWallet().then(function(wallet){onWalletConnected(wallet);})
+      .catch(function(){toast("Koneksi dompet dibatalkan atau gagal — coba lagi.");});
+    return;
+  }
+  if(LIVE){toast("TonConnect gagal dimuat — cek internet lalu coba lagi. Alamat contoh tidak disimpan.");return;}
+  connect={open:true,app:null,opening:false,all:false,qr:false,timer:null};renderConnect();
+}
+function payActivation(){
+  if(!isTonAddress(ACTIVATION_WALLET)){
+    toast("Aktivasi belum dibuka: alamat wallet admin belum dipasang. Hubungi admin — jangan kirim TON ke alamat lain.");
+    return;
+  }
+  var ui=initTonConnect();
+  if(!ui){toast("TonConnect gagal dimuat — cek internet lalu coba lagi.");return;}
+  if(!ui.connected){openConnect();toast("Hubungkan dompet dulu, lalu tap Aktivasi lagi.");return;}
+  if(busy)return;busy=true;
+  ui.sendTransaction({
+    validUntil:Math.floor(Date.now()/1000)+600,
+    network:"-239",
+    messages:[{address:ACTIVATION_WALLET,amount:ACTIVATION_AMOUNT_NANO}]
+  }).then(function(){
+    busy=false;
+    toast("Pembayaran aktivasi 0,05 TON terkirim — tunggu admin memverifikasi, lalu buka ulang bot.");
+    logAct("Aktivasi Mining 0,05 TON terkirim",0);renderAll();if(LIVE)loadMe(true);
+  }).catch(function(){
+    busy=false;toast("Pembayaran aktivasi dibatalkan atau gagal di dompet kamu.");
+  });
+}
 function closeConnect(){clearTimeout(connect.timer);connect.open=false;connect.app=null;connect.opening=false;renderConnect();}
 function chooseWallet(app){
   connect.app=app;connect.opening=true;connect.qr=false;renderConnect();
@@ -1078,8 +1154,9 @@ document.addEventListener("click",function(e){
   else if(act==="all-wallets"){connect.all=!connect.all;renderConnect();}
   else if(act==="wallet")chooseWallet(el.getAttribute("data-app"));
   else if(act==="connect-approve"){
+    if(LIVE){closeConnect();openConnect();return;}
     var addr=simAddress(),app=connect.app;
-    if(LIVE){
+    if(false){
       if(busy)return;busy=true;
       api("/wallet","POST",{wallet:addr}).then(function(){
         S.wallet=addr;S.walletApp=app;S.confirmDisconnect=false;busy=false;
@@ -1095,17 +1172,14 @@ document.addEventListener("click",function(e){
   else if(act==="copy-addr")copyText(S.wallet,"Alamat dompet tersalin.");
   else if(act==="disconnect"){S.confirmDisconnect=true;renderWallet();}
   else if(act==="disconnect-no"){S.confirmDisconnect=false;renderWallet();}
-  else if(act==="disconnect-yes"){if(LIVE){S.confirmDisconnect=false;toast("Dompet tersimpan di server — hubungkan dompet lain untuk menggantinya.");renderWallet();return;}S.wallet=null;S.walletApp=null;S.confirmDisconnect=false;toast("Dompet diputuskan.");renderAll();}
+  else if(act==="disconnect-yes"){var ui2=initTonConnect();if(ui2&&ui2.connected)ui2.disconnect().catch(function(){});lastSavedWallet=null;S.wallet=null;S.walletApp=null;S.confirmDisconnect=false;toast(LIVE?"Dompet diputuskan. Alamat lama di server terganti saat kamu hubungkan dompet baru.":"Dompet diputuskan.");renderAll();}
   else if(act==="activate"){
     if(!S.wallet){
       var ae=document.getElementById("act-error");
       if(ae){ae.textContent="Hubungkan dompet dulu — sekali tap aplikasi dompet kamu terbuka dan verifikasinya gratis.";ae.classList.remove("hidden");}
       openConnect();return;
     }
-    if(LIVE){
-      toast("Aktivasi 0,05 TON diverifikasi admin manual. Sudah bayar? Tunggu admin mengaktifkan, lalu buka ulang bot.");
-      loadMe(true);return;
-    }
+    if(LIVE){payActivation();return;}
     S.activated=true;S.startedAt=Date.now();S.simOffset=0;
     logAct("Aktivasi Mining 0,05 TON",0);
     toast("Mining aktif! Reaktor berjalan — klaim 1 NDRs dalam 1 jam.");
@@ -1205,6 +1279,7 @@ setInterval(function(){
   }
 },1000);
 
+initTonConnect();
 renderAll();
 if(LIVE){
   var mb=document.getElementById("mode-badge");if(mb)mb.textContent="Live";
