@@ -269,7 +269,8 @@ nav.bottom button.on{background:linear-gradient(160deg,rgba(56,189,248,.35),rgba
       <p class="muted" id="mine-desc" style="margin:.5rem auto 0;max-width:20rem"></p>
     </div>
 
-    <p class="mining-rate">Mining: 1 NDRs / jam · 24 NDRs / hari</p>
+    <p class="mining-rate" id="mining-rate">Mining: 1 NDRs / jam · 24 NDRs / hari</p>
+    <p class="small" id="mining-speed" style="margin:.25rem 0 0;text-align:center;color:var(--dim)">Speed mining +0% · 0 referral aktif (maks +200%)</p>
     <div class="glass card wide-card">
       <div style="display:flex;align-items:baseline;justify-content:space-between;gap:.75rem">
         <span style="display:flex;align-items:center;gap:.375rem;font-size:12px;font-weight:600;color:var(--dim)"><span id="claim-ic" style="display:inline-flex;color:var(--amber)"></span><span id="claim-lbl">Terkunci sampai aktivasi</span></span>
@@ -426,7 +427,7 @@ nav.bottom button.on{background:linear-gradient(160deg,rgba(56,189,248,.35),rgba
         <div style="min-width:0"><p class="kicker">Bonus referral</p><h3 class="h-card font-heading">Ajak Teman · Dapat 10%</h3></div>
         <span class="tag cyan" style="font-size:14px;letter-spacing:normal">+10%</span>
       </div>
-      <p class="muted" style="margin:.75rem 0 0">Kamu dapat <strong>10% dari setiap NDRs yang ditambang temanmu</strong>. Temanmu tetap dapat <strong>100%</strong> — tidak dipotong sama sekali.</p>
+      <p class="muted" style="margin:.75rem 0 0">Kamu dapat <strong>10% dari setiap NDRs yang ditambang temanmu</strong>. Temanmu tetap dapat <strong>100%</strong> — tidak dipotong sama sekali. Teman <strong>terhitung setelah aktivasi mining</strong>. Setiap 1 referral aktif menambah <strong>speed mining kamu +10%</strong> (maks +200%).</p>
       <div style="margin-top:.75rem">
         <div class="kv" style="margin-top:0;font-size:12px"><span style="font-weight:600;color:var(--dim)">Teman klaim 1 NDRs</span><strong style="color:var(--cyan2)">Kamu +0,1 NDRs</strong></div>
         <div class="kv" style="font-size:12px"><span style="font-weight:600;color:var(--dim)">Teman klaim iklan 2 NDRs</span><strong style="color:var(--cyan2)">Kamu +0,2 NDRs</strong></div>
@@ -443,7 +444,7 @@ nav.bottom button.on{background:linear-gradient(160deg,rgba(56,189,248,.35),rgba
         <code id="ref-link" style="min-width:0;flex:1;border-radius:.75rem;border:1px solid rgba(125,211,252,.2);background:rgba(4,16,31,.85);padding:.75rem;font-size:12px;line-height:1.6;font-weight:700;word-break:break-all;color:#bae6fd"></code>
         <button type="button" class="grad-btn" id="ref-copy" aria-label="Salin link referral" style="flex-shrink:0;display:flex;align-items:center;justify-content:center;gap:.375rem;min-height:44px;padding:0 .875rem;font-size:14px"><span data-icon="copy" data-size="20" style="display:inline-flex"></span>Salin</button>
       </div>
-      <p class="small" id="ref-note" style="margin:.625rem 0 0">Kode referral: <span id="ref-code" style="font-weight:700;letter-spacing:.14em;color:#bae6fd">ref_…</span>. Teman yang mulai lewat link kamu terlacak otomatis, langsung masuk daftar user referral di atas, dan bonus 10% kamu ditambahkan di setiap klaim mereka.</p>
+      <p class="small" id="ref-note" style="margin:.625rem 0 0">Kode referral: <span id="ref-code" style="font-weight:700;letter-spacing:.14em;color:#bae6fd">ref_…</span>. Teman terhitung setelah aktivasi mining — baru masuk daftar & statistik referral di atas setelah aktivasi, dan bonus 10% kamu ditambahkan di setiap klaim mereka.</p>
           <button type="button" class="grad-btn btn" id="ref-invite" style="margin-top:1rem">Undang Teman</button>
     </article>
   </section>
@@ -708,7 +709,7 @@ function errMsg(e){
 }
 function jakartaToday(){try{return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Jakarta",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());}catch(e){return new Date().toISOString().slice(0,10);}}
 function mapReferrals(list){
-  return (list||[]).map(function(r){
+  return (list||[]).filter(function(r){return r.activated===true;}).map(function(r){
     var joined=r.created_at?("gabung "+new Date(r.created_at).toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"})):"";
     return{name:r.first_name||r.username||"Miner NDRs",username:r.username?("@"+r.username):"",joined:joined,mined:Number(r.total_mined||0),commission:(r.commission!=null?Number(r.commission):null),active:(r.activated!=null?!!r.activated:Number(r.total_mined||0)>0)};
   });
@@ -825,6 +826,9 @@ function renderStats(){
 }
 function renderMining(){
   var running=S.activated&&S.startedAt!=null, cc=canClaim(), el=elapsed(), ready=Math.max(0,3600-el);
+  var refAct=(typeof REFERRALS!=="undefined"?REFERRALS.length:0), spdPct=Math.min(refAct,20)*10, rate=Math.round((1+0.1*Math.min(refAct,20))*100)/100;
+  var mr=document.getElementById("mining-rate"); if(mr)mr.textContent="Mining: "+String(rate).replace(".",",")+" NDRs / jam · "+String(Math.round(rate*24*100)/100).replace(".",",")+" NDRs / hari";
+  var ms=document.getElementById("mining-speed"); if(ms)ms.textContent="Speed mining +"+spdPct+"% · "+refAct+" referral aktif (maks +200%)";
   document.body.classList.toggle("running",running);
   document.body.classList.toggle("mining-active",running&&!cc);
   document.body.classList.toggle("mining-standby",!(running&&!cc));
@@ -1057,10 +1061,10 @@ function renderReferral(){
   var total=REFERRALS.length, active=REFERRALS.filter(function(r){return r.active;}).length;
   var bonus=(REF_BONUS!=null?REF_BONUS:round2(REFERRALS.reduce(function(s,r){return s+r.mined*.1;},0)));
   document.getElementById("ref-stats").innerHTML=
-    '<div class="cell hl"><p style="margin:0;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)">Total Referral</p><p style="margin:.25rem 0 0;font-size:20px;line-height:1;font-weight:800;color:#fff">'+total+'</p><p style="margin:.25rem 0 0;font-size:10px;font-weight:600;color:var(--faint)">user gabung</p></div>'
-    +'<div class="cell"><p style="margin:0;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)">Aktif Hari Ini</p><p style="margin:.25rem 0 0;font-size:20px;line-height:1;font-weight:800;color:var(--green)">'+active+'</p><p style="margin:.25rem 0 0;font-size:10px;font-weight:600;color:var(--faint)">dari '+total+' user</p></div>'
+    '<div class="cell hl"><p style="margin:0;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)">Total Referral</p><p style="margin:.25rem 0 0;font-size:20px;line-height:1;font-weight:800;color:#fff">'+total+'</p><p style="margin:.25rem 0 0;font-size:10px;font-weight:600;color:var(--faint)">sudah aktivasi mining</p></div>'
+    +'<div class="cell"><p style="margin:0;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)">Teman Aktif</p><p style="margin:.25rem 0 0;font-size:20px;line-height:1;font-weight:800;color:var(--green)">'+active+'</p><p style="margin:.25rem 0 0;font-size:10px;font-weight:600;color:var(--faint)">dari '+total+' user</p></div>'
     +'<div class="cell"><p style="margin:0;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)">Bonus Kamu</p><p style="margin:.25rem 0 0;font-size:20px;line-height:1;font-weight:800;color:var(--cyan2)">+'+fmt(bonus)+'</p><p style="margin:.25rem 0 0;font-size:10px;font-weight:600;color:var(--faint)">NDRs dari referral</p></div>';
-  document.getElementById("ref-list").innerHTML=!REFERRALS.length?'<li><span style="font-size:13px;font-weight:600;color:var(--dim)">Belum ada referral. Bagikan link kamu di bawah.</span></li>':REFERRALS.map(function(r){
+  document.getElementById("ref-list").innerHTML=!REFERRALS.length?'<li><span style="font-size:13px;font-weight:600;color:var(--dim)">Belum ada referral terhitung. Teman terhitung setelah aktivasi mining.</span></li>':REFERRALS.map(function(r){
     return '<li><span style="min-width:0;flex:1"><span style="display:flex;align-items:center;gap:.5rem;font-size:14px;font-weight:700;color:#fff"><span class="dot" aria-hidden="true" style="background:'+(r.active?"#34d399":"#64748b")+'"></span><span class="truncate">'+esc(r.name)+'</span></span>'
     +'<span style="margin-top:.125rem;display:block;font-size:11px;line-height:1.45;font-weight:600;color:var(--faint)">'+esc(r.username)+' · '+esc(r.joined)+' · '+(r.active?"aktif":"belum aktif")+'</span></span>'
     +'<span style="flex-shrink:0;text-align:right"><span style="display:block;font-size:14px;font-weight:800;color:var(--cyan2);font-variant-numeric:tabular-nums">+'+fmt(round2(r.commission!=null?r.commission:r.mined*.1))+' NDRs</span>'
@@ -1621,7 +1625,7 @@ if(LIVE){
   var rt=document.getElementById("ref-mode-tag");if(rt)rt.textContent="Referral asli";
   var rn=document.getElementById("ref-link-note");if(rn)rn.textContent="(link kamu)";
   var rnote=document.getElementById("ref-note");
-  if(rnote)rnote.innerHTML='Kode referral: <span id="ref-code" style="font-weight:700;letter-spacing:.14em;color:#bae6fd">ref_…</span>. Teman yang mulai lewat link kamu terlacak otomatis, langsung masuk daftar user referral di atas, dan bonus 10% kamu ditambahkan di setiap klaim mereka.';
+  if(rnote)rnote.innerHTML='Kode referral: <span id="ref-code" style="font-weight:700;letter-spacing:.14em;color:#bae6fd">ref_…</span>. Teman terhitung setelah aktivasi mining — baru masuk daftar & statistik referral di atas setelah aktivasi, dan bonus 10% kamu ditambahkan di setiap klaim mereka.';
   var fn=document.getElementById("footer-note");
   if(fn)fn.textContent="NDRs Quantum Mining terhubung ke server — saldo, klaim, dan penarikan tercatat asli. NDRs Token sudah live di mainnet TON dengan suplai 100.000.000.";
   try{
