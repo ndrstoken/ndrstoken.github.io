@@ -758,7 +758,7 @@ function applyMe(data){
 }
 function loadLeaderboard(){
   return api("/leaderboard").then(function(d){
-    BOARD=(d.leaderboard||[]).map(function(r){return{name:r.name||"Miner NDRs",score:Number(r.score||0),you:!!r.you,rank:r.rank};});
+    BOARD=(d.leaderboard||[]).map(function(r){return{name:r.name||"Miner NDRs",score:Number(r.balance!=null?r.balance:(r.score||0)),you:!!r.you,rank:r.rank};});
     MY_RANK=d.my_rank||null;
     renderRanking();
   }).catch(function(){});
@@ -935,21 +935,53 @@ function renderWallet(){
 
 var AD_BUSY=null; /* network iklan misi yang sedang tampil / POST berjalan */
 var AD_PHASE="";  /* "showing" | "posting" */
+var AD_COOLDOWN_UNTIL=0, AD_COOLDOWN_TIMER=null; /* timer 20 dtk setelah klik iklan */
+var AD_NOTICE=""; /* keterangan error iklan terakhir, tampil di kartu Misi */
+function adErrorText(network,e){
+  var label=network==="adsgram"?"AdsGram":"Monetag";
+  var raw="";try{raw=String((e&&(e.message||e.error||e.description))||e||"").toLowerCase();}catch(_){}
+  if(/close|skip|cancel|dismiss|not.?complet|belum selesai|ditutup/.test(raw))
+    return "Iklan "+label+" ditutup sebelum selesai, jadi hadiah +1 NDRs tidak tercatat. Tonton sampai selesai ya, atau coba "+(network==="adsgram"?"Monetag":"AdsGram")+".";
+  if(network==="adsgram")
+    return "Iklan AdsGram belum bisa dibuka — kemungkinan masih moderasi atau belum ada iklan tersedia. Coba tombol Monetag, atau coba AdsGram lagi nanti. Tidak ada hadiah yang tercatat.";
+  return "Iklan Monetag gagal dimuat / belum tersedia sekarang. Coba lagi sebentar lagi, atau coba tombol AdsGram. Tidak ada hadiah yang tercatat.";
+}
+function adCooldownLeft(){return Math.max(0,Math.ceil((AD_COOLDOWN_UNTIL-Date.now())/1000));}
+function startAdCooldown(sec){
+  sec=Math.max(0,Math.ceil(Number(sec)||0));
+  AD_COOLDOWN_UNTIL=Date.now()+sec*1000;
+  clearInterval(AD_COOLDOWN_TIMER);AD_COOLDOWN_TIMER=null;
+  if(sec>0){
+    var last=sec;
+    AD_COOLDOWN_TIMER=setInterval(function(){
+      var left=adCooldownLeft();
+      if(left!==last){last=left;renderAdMission();}
+      if(left<=0){clearInterval(AD_COOLDOWN_TIMER);AD_COOLDOWN_TIMER=null;renderAdMission();}
+    },250);
+  }
+  renderAdMission();
+}
+function stopAdCooldown(){
+  AD_COOLDOWN_UNTIL=0;
+  clearInterval(AD_COOLDOWN_TIMER);AD_COOLDOWN_TIMER=null;
+}
 function renderAdMission(){
   var wrap=document.getElementById("ad-mission");
   if(!wrap)return;
   var q=normalizeAdQuota(S.adQuota);S.adQuota=q;
+  var cd=adCooldownLeft();
   var btn=function(network,label,left,cls){
-    var dis=(!S.activated||AD_BUSY||left<=0)?" disabled":"";
+    var dis=(!S.activated||AD_BUSY||cd>0||left<=0)?" disabled":"";
     return '<button type="button" class="'+cls+'" data-act="ad-mission" data-network="'+network+'"'
       +' style="min-height:44px;padding:0 .25rem;font-size:11.5px;line-height:1.35;white-space:normal;gap:.3rem"'+dis
-      +' aria-label="Nonton iklan '+label+', dapat 1 NDRs, sisa jatah '+left+' dari 20 hari ini">'
-      +icon(S.activated?"play":"lock",14)+label+' · sisa '+left+'/20</button>';
+      +' aria-label="Nonton iklan '+label+', dapat 1 NDRs, sisa jatah '+left+' dari 20 hari ini'+(cd>0?', tunggu '+cd+' detik lagi':'')+'">'
+      +icon(S.activated?"play":"lock",14)+label+' · sisa '+left+'/20'+(cd>0?' · tunggu '+cd+' dtk':'')+'</button>';
   };
   var note;
   if(!S.activated)note='<p class="small" style="margin:.625rem 0 0;color:#fde68a;font-weight:600">Terkunci — aktifkan mining dulu (0,05 TON) di tab Dompet untuk membuka misi iklan.</p>'
     +'<button type="button" class="grad-btn btn" data-act="go-wallet" style="margin-top:.625rem;min-height:44px;font-size:13px">'+icon("lock",16)+'Aktifkan Mining · 0,05 TON</button>';
-  else if(AD_BUSY)note='<p class="small" style="margin:.625rem 0 0;color:var(--cyan2);font-weight:600" role="status">'+(AD_PHASE==="posting"?"Iklan selesai — mencatat +1 NDRs ke saldo kamu…":"Iklan sedang tampil — tonton sampai selesai ya.")+'</p>';
+  else if(AD_BUSY)note='<p class="small" style="margin:.625rem 0 0;color:var(--cyan2);font-weight:600" role="status">'+(AD_PHASE==="posting"?"Iklan selesai — mencatat +1 NDRs ke saldo kamu…":"Iklan sedang tampil — tonton sampai selesai ya.")+(cd>0?' Timer iklan berikutnya: '+cd+' detik.':'')+'</p>';
+  else if(cd>0)note='<p class="small" style="margin:.625rem 0 0;color:var(--cyan2);font-weight:700" role="status" aria-live="polite">Tunggu '+cd+' detik lagi untuk iklan berikutnya.</p>';
   else if(q.total_left<=0)note='<p class="small" style="margin:.625rem 0 0;font-weight:600">Jatah 40 iklan hari ini sudah habis. Reset tengah malam WIB — besok bisa nonton lagi.</p>';
   else note='<p class="small" style="margin:.625rem 0 0">Iklan harus selesai ditonton. Kalau iklan ditutup atau gagal tampil, tidak ada hadiah yang dicatat. Jatah tiap network terpisah.</p>';
   wrap.innerHTML='<article class="glass card" style="border-color:rgba(125,211,252,.25)" aria-label="Misi nonton iklan, 40 iklan per hari">'
@@ -961,7 +993,7 @@ function renderAdMission(){
     +'<div style="margin-top:.75rem;display:grid;grid-template-columns:1fr 1fr;gap:.5rem">'
     +btn("adsgram","AdsGram",q.adsgram_left,"grad-btn btn")
     +btn("monetag","Monetag",q.monetag_left,"btn-ghost")
-    +'</div>'+note+'</article>';
+    +'</div>'+(AD_NOTICE&&!AD_BUSY?'<p class="small" role="alert" style="margin:.625rem 0 0;padding:.625rem .75rem;border-radius:.75rem;background:rgba(245,158,11,.14);border:1px solid rgba(245,158,11,.45);color:#fde68a;font-weight:600;line-height:1.55">'+esc(AD_NOTICE)+'</p>':'')+note+'</article>';
 }
 function renderProfileMissions(){
   var wrap=document.getElementById("profile-missions");if(!wrap)return;
@@ -1039,7 +1071,7 @@ function renderReferral(){
 }
 function rewardForRank(rank){return rank===1?150:rank===2?75:rank===3?30:rank>=4&&rank<=10?5:rank>=11&&rank<=20?3:0;}
 function renderRanking(){
-  document.getElementById("rank-desc").innerHTML='Skor Season 1 = total NDRs yang didapat ('+fmt(S.totalEarned)+' NDRs)'+(MY_RANK?' — peringkat kamu #'+MY_RANK:'')+'. Peringkat 1–40 ditampilkan (scroll), 20 teratas dapat hadiah uang — <span style="font-weight:700;color:#fff">hadiah dibayar saat TGE (23 Mei 2027)</span>. Papan peringkat ini data asli dari server.';
+  document.getElementById("rank-desc").innerHTML='Total saldo = gabungan mining + iklan + tugas + referral ('+fmt(S.balance)+' NDRs)'+(MY_RANK?' — peringkat kamu #'+MY_RANK:'')+'. Peringkat 1–40 ditampilkan (scroll), 20 teratas dapat hadiah uang — <span style="font-weight:700;color:#fff">hadiah dibayar saat TGE (23 Mei 2027)</span>. Papan peringkat ini data asli dari server.';
   if(!BOARD.length){
     document.getElementById("board").innerHTML='<li><span style="font-size:13px;font-weight:600;color:var(--dim)">'+(LIVE?"Memuat papan peringkat…":"Buka lewat bot Telegram untuk melihat papan peringkat asli.")+'</span></li>';
     return;
@@ -1322,15 +1354,17 @@ function openAd(){
    POST /ad-reward hanya sekali, hanya setelah callback sukses SDK. */
 function openAdMission(network){
   if(AD_BUSY)return; /* anti dobel-tap saat iklan tampil / POST berjalan */
+  var cd=adCooldownLeft();
+  if(cd>0){toast("Tunggu "+cd+" detik lagi untuk iklan berikutnya.");return;}
   if(network!=="adsgram"&&network!=="monetag")return;
   var label=network==="adsgram"?"AdsGram":"Monetag";
   if(!S.activated){toast("Terkunci — aktifkan mining dulu (0,05 TON) untuk membuka misi iklan.");return;}
   var q=normalizeAdQuota(S.adQuota);S.adQuota=q;
   if((network==="adsgram"?q.adsgram_left:q.monetag_left)<=0){
-    toast("Jatah iklan "+label+" hari ini sudah habis — reset tengah malam WIB.");return;
+    AD_NOTICE="Jatah iklan "+label+" hari ini sudah habis (20/20). Reset tengah malam WIB — coba network satunya.";renderAdMission();toast(AD_NOTICE);return;
   }
   if(!LIVE){toast("Buka lewat bot Telegram untuk nonton iklan dan dapat +1 NDRs.");return;}
-  AD_BUSY=network;AD_PHASE="showing";renderMissions();
+  AD_NOTICE="";AD_BUSY=network;AD_PHASE="showing";renderMissions();startAdCooldown(20);
   var show=network==="adsgram"?showAdsGram:showMonetag;
   Promise.resolve().then(show).then(function(){
     AD_PHASE="posting";renderMissions();
@@ -1342,17 +1376,27 @@ function openAdMission(network){
     S.totalEarned=round2(S.totalEarned+amount);
     if(r&&r.ad_quota)S.adQuota=normalizeAdQuota(r.ad_quota);
     S.dailyAds++;
+    startAdCooldown(20); /* hitung ulang 20 dtk dari hadiah tercatat, sesuai cooldown server */
     logAct("Misi iklan "+label,amount);
     burst("+"+fmt(amount)+" NDRs");
     toast("+"+fmt(amount)+" NDRs — iklan "+label+" selesai. Sisa jatah hari ini "+S.adQuota.total_left+"/40.");
   }).catch(function(e){
     if(AD_PHASE==="posting"){
       /* Iklan selesai tapi POST gagal/ditolak server (mis. jatah habis): jujur, sinkronkan sisa. */
+      var cdMsg=String(e&&e.message||"");
+      if(cdMsg.indexOf("cooldown")===0){
+        var cdSec=parseInt(cdMsg.split(":")[1],10);
+        startAdCooldown(isNaN(cdSec)?20:cdSec);
+      }else stopAdCooldown();
+      AD_NOTICE="Iklan "+label+" selesai, tapi hadiah gagal dicatat server: "+errMsg(e)+" Coba lagi nanti — kalau saldo belum berubah, tidak ada yang terpotong.";
       toast(errMsg(e));
       if(e&&e.http&&/quota|limit/.test(String(e.message||"")))loadMe(true);
     }else{
-      /* Iklan gagal / tidak tersedia / ditutup: TIDAK POST, tidak ada hadiah. */
-      toast("Iklan belum tersedia, coba lagi nanti.");
+      /* Iklan gagal / tidak tersedia / ditutup: TIDAK POST, tidak ada hadiah,
+         timer dibatalkan supaya bisa coba network lain tanpa nunggu. */
+      stopAdCooldown();
+      AD_NOTICE=adErrorText(network,e);
+      toast(AD_NOTICE);
     }
   }).then(function(){
     AD_BUSY=null;AD_PHASE="";renderAll();
